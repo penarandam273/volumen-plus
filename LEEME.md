@@ -1,4 +1,6 @@
-# Volumen+ Pro (penarandam273/volumen-plus)
+# Volumen+ para YouTube (penarandam273/volumen-plus)
+
+Desde la versión 2.1 la app es solo el refuerzo de sonido para YouTube (ecualizador + refuerzo en la salida general del teléfono, con techo de 14 dB y menos refuerzo cerca del volumen máximo). El reproductor se quitó; su código queda en el historial de git (2.0.22).
 
 **Cómo se actualiza:** cada cambio que se sube aquí se compila solo en GitHub Actions, firmado con la llave oficial
 (secreto `VOLUMEN_LLAVE`), y queda publicado en **Releases**. En la app, la tarjeta del Agente DJ tiene

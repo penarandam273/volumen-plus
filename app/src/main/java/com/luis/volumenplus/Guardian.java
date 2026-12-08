@@ -22,10 +22,10 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Guardian del Agente DJ: revisa la app cada vez que se instala una actualizacion (y al abrirla).
+ * Guardián de Volumen+: revisa la app cada vez que se instala una actualizacion (y al abrirla).
  * - Comprueba que el codigo sea el oficial (firma de Luis). Una copia modificada no se ejecuta.
- * - Revisa y repara los ajustes, las listas y los gustos (si algo esta danado lo restaura del respaldo).
- * - Prueba el motor de sonido, los efectos, la voz y el microfono.
+ * - Revisa y repara los ajustes.
+ * - Prueba el motor de sonido.
  * - Si una version falla al arrancar, entra en modo seguro y conserva tus datos de la ultima version buena.
  * El codigo solo cambia cuando se compila una version nueva desde GitHub con la llave oficial.
  */
@@ -218,40 +218,19 @@ public final class Guardian {
         // 3. Ajustes y datos
         revisarAjustes(c, inf);
 
-        // 4. Motor de sonido
+        // 4. Motor de sonido (ecualizador + refuerzo)
         try {
             AudioManager am = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
             int sesion = am.generateAudioSessionId();
-            Cadena prueba = new Cadena(sesion, true);
+            Cadena prueba = new Cadena(sesion);
             String m = prueba.motor();
-            prueba.aplicar(true, 8, new int[10], 300, true, true, 5);
+            int[] r = Ajustes.calcular(0, 1, 6, 0.5f);
+            prueba.aplicar(true, r[10] / 10f, java.util.Arrays.copyOf(r, 10));
             prueba.liberar();
             inf.ok("Motor de sonido funcionando: " + m + ".");
         } catch (Throwable t) {
-            inf.falla("El motor de sonido no arrancó (" + t.getClass().getSimpleName() + "). Se usará el modo compatible.");
-            k.edit().putBoolean("seguro", true).apply();
-            inf.modoSeguro = true;
+            inf.falla("El motor de sonido no arrancó (" + t.getClass().getSimpleName() + ").");
         }
-
-        // 5. Efectos de DJ
-        int malos = 0;
-        for (int i = 0; i < Efectos.NOMBRES.length; i++) {
-            try {
-                short[] s = Efectos.generar(i);
-                int pico = 0;
-                for (short x : s) pico = Math.max(pico, Math.abs(x));
-                if (s.length < 1000 || pico < 1000) malos++;
-            } catch (Throwable t) { malos++; }
-        }
-        if (malos == 0) inf.ok("Los " + Efectos.NOMBRES.length + " efectos de DJ suenan bien.");
-        else inf.falla(malos + " efecto(s) de DJ no se pudieron crear.");
-
-        // 6. Voz y microfono
-        boolean tts = !c.getPackageManager().queryIntentServices(new Intent("android.intent.action.TTS_SERVICE"), 0).isEmpty();
-        if (tts) inf.ok("Voz del locutor disponible.");
-        else inf.falla("El teléfono no tiene motor de voz: instala \"Servicios de voz de Google\" para los saludos.");
-        if (android.speech.SpeechRecognizer.isRecognitionAvailable(c)) inf.ok("Reconocimiento de voz disponible.");
-        else inf.falla("No hay reconocimiento de voz: instala o actualiza la app de Google.");
 
         k.edit().putLong("revisada", v).putString("revisada_nombre", inf.version).apply();
         return guardarInforme(c, inf);
@@ -267,42 +246,20 @@ public final class Guardian {
         return c.getSharedPreferences(CONTROL, Context.MODE_PRIVATE).getString("informe", "");
     }
 
-    /** Revisa cada ajuste: si esta fuera de rango o danado, lo repara (del respaldo si se puede). */
+    /** Revisa cada ajuste: si esta fuera de rango o danado, lo repara. */
     private static void revisarAjustes(Context c, Informe inf) {
         SharedPreferences p = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         SharedPreferences.Editor e = p.edit();
         int antes = inf.reparados;
         try {
-            rango(p, e, inf, "modo", 0, Ajustes.MODOS.length - 1, Ajustes.MODO_BAJO_NITIDO, "el modo de sonido");
-            rango(p, e, inf, "potencia", 0, Ajustes.MAX_POTENCIA, 8, "la potencia");
-            rango(p, e, inf, "bajo", 0, 10, 5, "el bajo extra");
+            rango(p, e, inf, "yt_nivel", 0, Ajustes.NIVELES, 6, "la potencia");
+            rango(p, e, inf, "yt_modo", 0, Ajustes.MODOS.length - 1, 0, "el modo de sonido");
             rango(p, e, inf, "equipo", 0, Ajustes.EQUIPOS.length - 1, 0, "el equipo");
-            rango(p, e, inf, "espacial", 0, 1000, 300, "el sonido envolvente");
-            rango(p, e, inf, "repetir", 0, 2, Ajustes.REPETIR_TODO, "repetir");
-            // ecualizador
-            String b = p.getString("bandas", null);
-            if (b != null) {
-                String[] x = b.split(",");
-                boolean bien = x.length == 10;
-                for (String s : x) {
-                    try { int n = Integer.parseInt(s.trim()); if (n < -12 || n > 12) bien = false; } catch (Exception ex) { bien = false; }
-                }
-                if (!bien) { e.remove("bandas"); inf.reparo("El ecualizador estaba dañado: lo volví al modo Bajo + nítido."); }
-            }
-            // datos en JSON
-            json(c, p, e, inf, "listas", "tus listas guardadas");
-            json(c, p, e, inf, "gustos", "tus gustos");
-            // listas de canciones
-            lineas(c, p, e, inf, "milista", "Mi lista");
-            lineas(c, p, e, inf, "lista", "la cola de reproducción");
-            int n = lineasValidas(p.getString("lista", ""));
-            int actual = p.getInt("actual", 0);
-            if (actual < 0 || (n > 0 && actual >= n)) { e.putInt("actual", 0); inf.reparo("La canción actual apuntaba fuera de la lista: la puse en la primera."); }
         } catch (Throwable t) {
             inf.falla("No se pudieron revisar todos los ajustes (" + t.getClass().getSimpleName() + ").");
         }
         e.apply();
-        if (inf.reparados == antes) inf.ok("Ajustes, Mi lista, listas guardadas y gustos en buen estado.");
+        if (inf.reparados == antes) inf.ok("Ajustes en buen estado.");
     }
 
     private static void rango(SharedPreferences p, SharedPreferences.Editor e, Informe inf, String k, int min, int max, int def, String nombre) {
@@ -310,49 +267,6 @@ public final class Guardian {
         int v;
         try { v = p.getInt(k, def); } catch (ClassCastException ex) { e.putInt(k, def); inf.reparo("Reparé " + nombre + " (tipo dañado)."); return; }
         if (v < min || v > max) { e.putInt(k, def); inf.reparo("Reparé " + nombre + " (estaba en " + v + ")."); }
-    }
-
-    private static void json(Context c, SharedPreferences p, SharedPreferences.Editor e, Informe inf, String k, String nombre) {
-        String s;
-        try { s = p.getString(k, "{}"); } catch (ClassCastException ex) { s = "x"; }
-        try { new JSONObject(s); return; } catch (Exception ignored) { }
-        String r = delRespaldo(c, k);
-        try {
-            if (r != null) { new JSONObject(r); e.putString(k, r); inf.reparo("Recuperé " + nombre + " del respaldo de la última versión buena."); return; }
-        } catch (Exception ignored) { }
-        e.putString(k, "{}");
-        inf.reparo(nombre.substring(0, 1).toUpperCase() + nombre.substring(1) + " estaban dañados y no había respaldo: quedaron vacíos.");
-    }
-
-    private static int lineasValidas(String s) {
-        if (s == null || s.isEmpty()) return 0;
-        int n = 0;
-        for (String l : s.split("\n")) if (l.indexOf('\t') > 0) n++;
-        return n;
-    }
-
-    private static void lineas(Context c, SharedPreferences p, SharedPreferences.Editor e, Informe inf, String k, String nombre) {
-        String s;
-        try { s = p.getString(k, ""); } catch (ClassCastException ex) { s = null; }
-        if (s != null && s.isEmpty()) return;
-        boolean danada = s == null;
-        StringBuilder limpia = new StringBuilder();
-        int quitadas = 0;
-        if (s != null) for (String l : s.split("\n")) {
-            int t = l.indexOf('\t');
-            if (t > 0 && (l.startsWith("http") || l.startsWith("content:") || l.startsWith("file:"))) {
-                if (limpia.length() > 0) limpia.append('\n');
-                limpia.append(l);
-            } else if (!l.trim().isEmpty()) quitadas++;
-        }
-        if (danada || (quitadas > 0 && limpia.length() == 0)) {
-            String r = delRespaldo(c, k);
-            if (r != null && lineasValidas(r) > 0) { e.putString(k, r); inf.reparo("Recuperé " + nombre + " del respaldo de la última versión buena."); return; }
-        }
-        if (quitadas > 0 || danada) {
-            e.putString(k, limpia.toString());
-            inf.reparo("Quité " + quitadas + " canción(es) dañada(s) de " + nombre + ".");
-        }
     }
 
     public static String versionBuena(Context c) {

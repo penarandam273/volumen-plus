@@ -1,4 +1,13 @@
-Novedades de esta versión:
+Novedades de esta versión (2.1 · solo YouTube):
+- Volumen+ ahora es solo el refuerzo para YouTube (y todo el teléfono). Se quitó el reproductor, la música en línea y el DJ: una sola pantalla, más liviana.
+- Sin cortes: el refuerzo ya no se pone dos veces sobre YouTube, se quitó el sonido envolvente de la salida general (en el Redmi causaba silencios cortos) y el refuerzo total tiene techo de 14 dB (antes llegaba a 30 dB y el limitador "callaba" el sonido después de cada golpe).
+- Sonido potente y armónico: bajo firme donde el parlante sí suena (150-300 Hz), sin sub-bajo que lo haga vibrar, voces al frente y agudos más suaves (antes tenía demasiado brillo).
+- Sin distorsión al subir el volumen: cerca del máximo, el refuerzo baja hasta 3 dB y el bajo hasta 2 dB solos.
+- Tres modos: Potente y armónico, Voces claras y Bajo fuerte. Detecta solo si suena por el celular, audífonos, parlante Bluetooth o carro.
+- Nunca pausa ni interrumpe a YouTube (no pide el control del audio).
+- Anuncios de YouTube: ninguna app puede quitarlos de la app oficial; la forma sin anuncios es YouTube Premium.
+
+Versión 2.0.22:
 - 2.0.22: listas cortas. Las listas de pistas, resultados y éxitos salen en una ventanita que se desliza (máximo 40 % de la pantalla) y muestran de a 10 con «Ver más».
 - Carátula: arriba se ve la portada de lo que suena (la real de Audius/Deezer o el logo de la emisora; si no hay, un diseño propio según el género). Cada pista lleva su carátula pequeña y la notificación también.
 - El DJ aprende de YouTube: mira lo más sonado (Valledupar, vallenato nuevo, reggaetón, champeta y picó, salsa, clásicos), guarda el top con la fecha y lo refresca cada semana; botón «🧠 Aprender ahora» o dile «aprende». Con eso arma las fiestas y busca esas canciones completas y gratis. Nunca suena audio de YouTube.
