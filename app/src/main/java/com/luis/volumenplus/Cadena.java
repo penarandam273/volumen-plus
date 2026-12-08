@@ -52,10 +52,16 @@ public class Cadena {
      * @param bandas    curva de 10 bandas en dB (ver {@link #CENTROS})
      */
     public void aplicar(boolean activo, float refuerzo, int[] bandas) {
+        aplicar(activo, refuerzo, bandas, TECHO_DB);
+    }
+
+    /** @param techo ganancia total máxima en dB (baja cuando el volumen del teléfono está alto). */
+    public void aplicar(boolean activo, float refuerzo, int[] bandas, float techo) {
+        int techoMb = Math.round(Math.max(0f, Math.min(TECHO_DB, techo)) * 100f);
         int pico = 0;
         for (int v : bandas) pico = Math.max(pico, v);
         int refuerzoMb = Math.round(Math.max(0f, refuerzo) * 100f);
-        String clave = activo + "|" + refuerzoMb + "|" + java.util.Arrays.toString(bandas);
+        String clave = activo + "|" + refuerzoMb + "|" + techoMb + "|" + java.util.Arrays.toString(bandas);
         if (clave.equals(ultimo)) return; // nada cambió: no se toca lo que está sonando
         ultimo = clave;
 
@@ -78,7 +84,7 @@ public class Cadena {
         // 2) Refuerzo: recupera lo que bajó el ecualizador y suma la potencia, sin pasar del techo.
         if (le != null) {
             try {
-                int total = Math.min(TECHO_DB * 100, refuerzoMb + (eq != null ? pico * 100 : 0));
+                int total = Math.min(techoMb, refuerzoMb + (eq != null ? pico * 100 : 0));
                 le.setTargetGain(total);
                 le.setEnabled(activo && total > 0);
             } catch (Throwable t) {

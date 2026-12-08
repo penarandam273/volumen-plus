@@ -145,9 +145,10 @@ public class MotorService extends Service {
         int[] r = Ajustes.calcular(aj.modo(), equipoUsado, aj.nivel(), volumenUsado);
         int[] bandas = java.util.Arrays.copyOf(r, 10);
         refuerzoUsado = r[10] / 10f;
+        float techo = r[11] / 10f;
         boolean on = aj.activo();
-        if (global != null) global.aplicar(on, refuerzoUsado, bandas);
-        for (Cadena k : otras.values()) k.aplicar(on, refuerzoUsado, bandas);
+        if (global != null) global.aplicar(on, refuerzoUsado, bandas, techo);
+        for (Cadena k : otras.values()) k.aplicar(on, refuerzoUsado, bandas, techo);
     }
 
     private float volumenTelefono() {

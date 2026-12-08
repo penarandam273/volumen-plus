@@ -15,8 +15,12 @@ public class Ajustes {
     public static final String PREFS = "volumen_pro";
     public static final int NIVELES = 10;
 
-    public static final String[] MODOS = {"Potente y armónico", "Voces claras", "Bajo fuerte"};
+    public static final String[] MODOS = {"Turbo (picó)", "Potente y armónico", "Voces claras", "Bajo fuerte"};
     private static final int[][] MODO_BANDAS = {
+            // Turbo / picó: golpe de bajo (62-125 Hz), sin "barro" en 500 Hz, medios presentes (2-4 kHz, las voces
+            // "rajadas" de la champeta y el vallenato) y brillo moderado. En el parlante del celular la curva del
+            // equipo quita el sub-bajo y el golpe pasa a 125-250 Hz, que es lo que ese parlante sí puede dar.
+            {1, 6, 5, 1, -3, -1, 2, 2, 0, -1},
             {0, 3, 4, 2, -1, 0, 1, 0, -2, -3},   // potente y armónico (de fábrica)
             {-2, 0, 1, 0, -1, 1, 3, 1, -1, -2},  // voces claras: noticias, podcasts, karaoke
             {2, 5, 5, 2, -2, -1, 0, 0, -2, -3},  // bajo fuerte: vallenato, reggaetón, champeta
@@ -28,7 +32,7 @@ public class Ajustes {
             {0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
             // parlante del celular: no reproduce sub-bajo; pedírselo solo lo hace vibrar y distorsionar.
             // El "golpe" que sí se oye en un celular está en 150-300 Hz.
-            {-8, -5, -1, 2, 1, 0, 0, 0, 0, 0},
+            {-10, -8, -2, 2, 1, 0, 0, 0, 0, 0},
             {1, 1, 0, 0, 0, 0, 0, 0, -1, -1},    // audífonos: ya tienen bajo, agudos un poco más suaves
             {-2, 1, 1, 0, -1, 0, 0, 0, 0, 0},    // parlante Bluetooth
             {0, 1, 1, -1, -1, 0, 0, 1, 0, 0},    // carro: compensa el ruido del motor
@@ -36,15 +40,16 @@ public class Ajustes {
             {-3, -2, 0, 0, 0, 1, 1, 0, 0, 0},    // televisor: voces claras
     };
     /** Refuerzo máximo (dB) por equipo con el nivel al 10. Más que esto y se aplasta el sonido. */
-    private static final int[] TOPE_EQUIPO = {10, 10, 6, 9, 10, 4, 6};
+    private static final int[] TOPE_EQUIPO = {12, 12, 6, 11, 12, 6, 6};
 
     private final SharedPreferences p;
 
     public Ajustes(Context c) {
         p = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         // 2.1: estrena la ecualización nueva una sola vez (las curvas viejas tenían mucho brillo)
-        if (p.getInt("esquema", 0) < 10) {
-            p.edit().putInt("yt_modo", 0).putInt("yt_nivel", 6).putInt("esquema", 10).apply();
+        if (p.getInt("esquema", 0) < 11) {
+            // 2.2: estrena el modo Turbo una sola vez
+            p.edit().putInt("yt_modo", 0).putInt("yt_nivel", Math.max(7, p.getInt("yt_nivel", 7))).putInt("esquema", 11).apply();
         }
     }
 
@@ -52,7 +57,7 @@ public class Ajustes {
     public void setActivo(boolean v) { p.edit().putBoolean("activo", v).apply(); }
 
     /** Nivel de potencia de 0 a 10. */
-    public int nivel() { return Math.max(0, Math.min(NIVELES, p.getInt("yt_nivel", 6))); }
+    public int nivel() { return Math.max(0, Math.min(NIVELES, p.getInt("yt_nivel", 7))); }
     public void setNivel(int v) { p.edit().putInt("yt_nivel", Math.max(0, Math.min(NIVELES, v))).apply(); }
 
     public int modo() { return Math.max(0, Math.min(MODOS.length - 1, p.getInt("yt_modo", 0))); }
@@ -71,19 +76,25 @@ public class Ajustes {
      * así, al subir el volumen, el parlante no se distorsiona (la mayor parte de la fuerza ya la pone el teléfono).
      *
      * @param volumen fracción del volumen de música del teléfono (0 a 1)
-     * @return arreglo de 11 valores: 10 bandas (dB) y, al final, el refuerzo en décimas de dB
+     * @return arreglo de 12 valores: 10 bandas (dB), el refuerzo y el techo de ganancia total (ambos en décimas de dB)
      */
     public static int[] calcular(int modo, int equipo, int nivel, float volumen) {
         int[] m = curvaModo(modo), e = curvaEquipo(equipo);
         float k = Math.max(0f, Math.min(1f, (volumen - 0.8f) / 0.2f));
-        int[] r = new int[11];
+        // Compensación de sonoridad (curvas de Fletcher-Munson): a volumen bajito el oído pierde bajo,
+        // así que se le suma hasta 2 dB por debajo de la mitad del volumen.
+        float bajito = Math.max(0f, Math.min(1f, (0.5f - volumen) / 0.5f));
+        int[] r = new int[12];
         for (int i = 0; i < 10; i++) {
             float v = m[i] + e[i];
             if (i <= 2) v -= 2f * k;      // 31-125 Hz: menos bajo a todo volumen
+            if (i >= 1 && i <= 3) v += 2f * bajito;
             r[i] = Math.max(-12, Math.min(9, Math.round(v)));
         }
         float refuerzo = topeEquipo(equipo) * Math.max(0, Math.min(NIVELES, nivel)) / (float) NIVELES - 3f * k;
         r[10] = Math.round(Math.max(0f, refuerzo) * 10f);
+        // el techo total también baja a todo volumen (si no, el refuerzo recupera lo que se le quitó al bajo)
+        r[11] = Math.round((Cadena.TECHO_DB - 3f * k) * 10f);
         return r;
     }
 }

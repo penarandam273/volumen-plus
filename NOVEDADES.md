@@ -1,4 +1,11 @@
-Novedades de esta versión (2.1 · solo YouTube):
+Novedades de esta versión (2.2 · Turbo):
+- Modo nuevo «Turbo (picó)» (viene de fábrica): golpe de bajo, voces que rajan (2-4 kHz) y brillo justo, sin barro en 500 Hz. En cualquier parlante suena con carácter de turbo.
+- Métodos profesionales para subir el volumen sin distorsión: se corta el sub-bajo que el parlante no puede dar (más espacio para lo demás), el ecualizador solo baja y el refuerzo, con su propio compresor, sube todo hasta 14 dB.
+- A todo volumen: el refuerzo total baja a 11 dB y el bajo 3 dB, solos (ya no se rompe el parlante).
+- A volumen bajito: se suma hasta 2 dB de bajo (compensación de sonoridad), para que no suene flaco.
+- Potencia de fábrica 7 de 10; refuerzo máximo de 12 dB en celular, parlante y carro.
+
+Versión 2.1 (solo YouTube):
 - Volumen+ ahora es solo el refuerzo para YouTube (y todo el teléfono). Se quitó el reproductor, la música en línea y el DJ: una sola pantalla, más liviana.
 - Sin cortes: el refuerzo ya no se pone dos veces sobre YouTube, se quitó el sonido envolvente de la salida general (en el Redmi causaba silencios cortos) y el refuerzo total tiene techo de 14 dB (antes llegaba a 30 dB y el limitador "callaba" el sonido después de cada golpe).
 - Sonido potente y armónico: bajo firme donde el parlante sí suena (150-300 Hz), sin sub-bajo que lo haga vibrar, voces al frente y agudos más suaves (antes tenía demasiado brillo).

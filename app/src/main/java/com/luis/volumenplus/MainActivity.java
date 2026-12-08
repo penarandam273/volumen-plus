@@ -85,7 +85,7 @@ public class MainActivity extends Activity {
         raiz.setPadding(dp(16), dp(24), dp(16), dp(32));
         sv.addView(raiz);
 
-        TextView titulo = texto("🔊 Volumen+ para YouTube", 24, TEXTO);
+        TextView titulo = texto("🔊 Volumen+ Turbo", 24, TEXTO);
         titulo.setTypeface(Typeface.DEFAULT_BOLD);
         raiz.addView(titulo);
         raiz.addView(texto("Versión " + Actualizador.nombreActual(this) + " · sonido potente y armónico, sin cortes", 13, SUAVE));
@@ -168,6 +168,7 @@ public class MainActivity extends Activity {
     private void pintarModos() {
         modos.removeAllViews();
         String[] desc = {
+                "Suena como un turbo: golpe de bajo, voces que rajan y brillo justo. Para champeta, vallenato y salsa.",
                 "Bajo firme, voces al frente y agudos suaves. Para todo.",
                 "Para noticias, podcasts y karaoke: las voces bien claras.",
                 "Más golpe para vallenato, reggaetón y champeta, sin aturdir.",
