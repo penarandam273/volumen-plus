@@ -1,4 +1,10 @@
-Novedades de esta versión (2.3 · Turbo a máxima potencia por Bluetooth):
+Novedades de esta versión (2.4 · Turbo al LÍMITE):
+- La potencia ahora va de 0 a 12. Los niveles 11 y 12 son el LÍMITE: hasta +20 dB por Bluetooth, carro o equipo de sonido (viene en 12).
+- Como un maximizador de masterización profesional: en el LÍMITE el bajo profundo cede 1-2 dB de espacio y el refuerzo sube voces e instrumentos, que es donde el oído siente el volumen. Más fuerte sin que el limitador "bombee".
+- Si alguna canción se oye bombeando o se calla un instante, baja a 10 (+16 dB).
+- En audífonos no se pasa del nivel normal (cuida el oído).
+
+Versión 2.3 (Turbo a máxima potencia por Bluetooth):
 - Por Bluetooth, carro o equipo de sonido la potencia queda COMPLETA a cualquier volumen: +16 dB de refuerzo total con la curva Turbo (golpe de bajo, voces que rajan, brillo justo). Ya no baja al subir el volumen.
 - La potencia viene en 10 de 10 y la barra ahora sube pareja de 0 a 10 hasta el máximo.
 - Solo en el parlante del celular y en audífonos se baja un poco cerca del máximo (cuidan el parlante y el oído).

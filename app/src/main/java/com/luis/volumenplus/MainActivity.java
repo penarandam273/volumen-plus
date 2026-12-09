@@ -109,8 +109,8 @@ public class MainActivity extends Activity {
             @Override public void onStopTrackingTouch(SeekBar s) { aplicar(); }
         });
         c.addView(sbPotencia);
-        c.addView(texto("Por Bluetooth, carro o equipo de sonido: potencia completa a cualquier volumen. "
-                + "Solo en el parlante del celular y en audífonos baja un poco cerca del máximo.", 13, SUAVE));
+        c.addView(texto("11 y 12 = LÍMITE: hasta +20 dB por Bluetooth. Si alguna canción se oye «bombeando» o se calla "
+                + "un instante, baja a 10. Por Bluetooth, carro o equipo de sonido la potencia no baja al subir el volumen.", 13, SUAVE));
         pintarPotencia();
 
         // ---- sonido ----
@@ -162,7 +162,9 @@ public class MainActivity extends Activity {
 
     private void pintarPotencia() {
         int n = aj.nivel();
-        tPotencia.setText("Potencia: " + n + " de 10" + (n >= 8 ? "  (fuerte)" : n == 0 ? "  (solo ecualizador)" : ""));
+        String extra = n > Ajustes.NORMAL ? "  🔥 LÍMITE" : n >= 8 ? "  (fuerte)" : n == 0 ? "  (solo ecualizador)" : "";
+        tPotencia.setText("Potencia: " + n + " de " + Ajustes.NIVELES + extra);
+        tPotencia.setTextColor(n > Ajustes.NORMAL ? ROJO_YT : TEXTO);
     }
 
     private void pintarModos() {

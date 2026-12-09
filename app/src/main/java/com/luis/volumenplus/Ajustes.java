@@ -13,7 +13,9 @@ import android.content.SharedPreferences;
 public class Ajustes {
 
     public static final String PREFS = "volumen_pro";
-    public static final int NIVELES = 10;
+    /** 0-10 = normal; 11 y 12 = LÍMITE (techo de +18 y +20 dB). */
+    public static final int NIVELES = 12;
+    public static final int NORMAL = 10;
 
     public static final String[] MODOS = {"Turbo (picó)", "Potente y armónico", "Voces claras", "Bajo fuerte"};
     private static final int[][] MODO_BANDAS = {
@@ -51,9 +53,9 @@ public class Ajustes {
     public Ajustes(Context c) {
         p = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         // 2.1: estrena la ecualización nueva una sola vez (las curvas viejas tenían mucho brillo)
-        if (p.getInt("esquema", 0) < 12) {
-            // 2.3: Turbo a máxima potencia una sola vez (después respeta lo que elijas)
-            p.edit().putInt("yt_modo", 0).putInt("yt_nivel", NIVELES).putInt("esquema", 12).apply();
+        if (p.getInt("esquema", 0) < 13) {
+            // 2.4: Turbo al LÍMITE una sola vez (después respeta lo que elijas)
+            p.edit().putInt("yt_modo", 0).putInt("yt_nivel", NIVELES).putInt("esquema", 13).apply();
         }
     }
 
@@ -84,27 +86,35 @@ public class Ajustes {
      */
     public static int[] calcular(int modo, int equipo, int nivel, float volumen) {
         int[] m = curvaModo(modo), e = curvaEquipo(equipo);
+        nivel = Math.max(0, Math.min(NIVELES, nivel));
         // Solo en el parlante del celular y en audífonos se baja algo a todo volumen (cuidan el parlante y el oído).
         // Por Bluetooth, carro o equipo de sonido la potencia queda completa: el amplificador del parlante la aguanta.
         float k = externo(equipo) ? 0f : Math.max(0f, Math.min(1f, (volumen - 0.8f) / 0.2f));
         // Compensación de sonoridad (curvas de Fletcher-Munson): a volumen bajito el oído pierde bajo,
         // así que se le suma hasta 2 dB por debajo de la mitad del volumen.
         float bajito = Math.max(0f, Math.min(1f, (0.5f - volumen) / 0.5f));
+        // LÍMITE (niveles 11 y 12): como un maximizador de masterización. El bajo profundo (31-125 Hz) cede 1-2 dB de
+        // espacio y ese espacio se usa para subir todo, sobre todo voces e instrumentos, que es donde el oído siente
+        // el volumen. Así suena más fuerte sin que el bajo haga "bombear" el limitador (lo que callaba el sonido).
+        int limite = equipo == 2 ? 0 : Math.max(0, nivel - NORMAL);   // en audífonos no se pasa del normal (oído)
         int[] r = new int[12];
         for (int i = 0; i < 10; i++) {
             float v = m[i] + e[i];
-            if (i <= 2) v -= 2f * k;      // 31-125 Hz: menos bajo a todo volumen
+            if (i <= 2) v -= 2f * k + limite;   // 31-125 Hz: menos bajo a todo volumen y en LÍMITE
             if (i >= 1 && i <= 3) v += 2f * bajito;
             r[i] = Math.max(-12, Math.min(9, Math.round(v)));
         }
         int pico = 0;
         for (int i = 0; i < 10; i++) pico = Math.max(pico, r[i]);
-        // la barra reparte de 0 a 10 todo el espacio que queda hasta el techo (el 10 = máxima potencia)
-        float maximo = Math.min(topeEquipo(equipo), techo(equipo) - pico);
-        float refuerzo = maximo * Math.max(0, Math.min(NIVELES, nivel)) / (float) NIVELES - 3f * k;
+        float techo = techo(equipo) + 2f * limite;  // +16 → +18 → +20 dB en Bluetooth
+        // la barra reparte de 0 a 10 el espacio hasta el techo normal; 11 y 12 usan todo el espacio del LÍMITE
+        float maximo = Math.min(topeEquipo(equipo) + 2f * limite, techo - pico);
+        float parte = Math.min(nivel, NORMAL) / (float) NORMAL;
+        float refuerzo = (limite > 0 ? maximo : maximo * parte) - 3f * k;
         r[10] = Math.round(Math.max(0f, refuerzo) * 10f);
         // el techo total también baja a todo volumen (si no, el refuerzo recupera lo que se le quitó al bajo)
-        r[11] = Math.round((techo(equipo) - 3f * k) * 10f);
+        r[11] = Math.round((techo - 3f * k) * 10f);
         return r;
     }
+
 }
