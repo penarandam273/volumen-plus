@@ -40,16 +40,20 @@ public class Ajustes {
             {-3, -2, 0, 0, 0, 1, 1, 0, 0, 0},    // televisor: voces claras
     };
     /** Refuerzo máximo (dB) por equipo con el nivel al 10. Más que esto y se aplasta el sonido. */
-    private static final int[] TOPE_EQUIPO = {12, 12, 6, 11, 12, 6, 6};
+    private static final int[] TOPE_EQUIPO = {12, 12, 6, 14, 14, 10, 8};
+    /** Equipos externos (Bluetooth, carro, equipo de sonido, TV): potencia completa, sin rebaja a todo volumen. */
+    public static boolean externo(int e) { return e >= 3; }
+    /** Techo de ganancia total: 16 dB en equipos externos, 14 dB en celular y audífonos. */
+    public static float techo(int e) { return externo(e) ? 16f : 14f; }
 
     private final SharedPreferences p;
 
     public Ajustes(Context c) {
         p = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         // 2.1: estrena la ecualización nueva una sola vez (las curvas viejas tenían mucho brillo)
-        if (p.getInt("esquema", 0) < 11) {
-            // 2.2: estrena el modo Turbo una sola vez
-            p.edit().putInt("yt_modo", 0).putInt("yt_nivel", Math.max(7, p.getInt("yt_nivel", 7))).putInt("esquema", 11).apply();
+        if (p.getInt("esquema", 0) < 12) {
+            // 2.3: Turbo a máxima potencia una sola vez (después respeta lo que elijas)
+            p.edit().putInt("yt_modo", 0).putInt("yt_nivel", NIVELES).putInt("esquema", 12).apply();
         }
     }
 
@@ -57,7 +61,7 @@ public class Ajustes {
     public void setActivo(boolean v) { p.edit().putBoolean("activo", v).apply(); }
 
     /** Nivel de potencia de 0 a 10. */
-    public int nivel() { return Math.max(0, Math.min(NIVELES, p.getInt("yt_nivel", 7))); }
+    public int nivel() { return Math.max(0, Math.min(NIVELES, p.getInt("yt_nivel", NIVELES))); }
     public void setNivel(int v) { p.edit().putInt("yt_nivel", Math.max(0, Math.min(NIVELES, v))).apply(); }
 
     public int modo() { return Math.max(0, Math.min(MODOS.length - 1, p.getInt("yt_modo", 0))); }
@@ -80,7 +84,9 @@ public class Ajustes {
      */
     public static int[] calcular(int modo, int equipo, int nivel, float volumen) {
         int[] m = curvaModo(modo), e = curvaEquipo(equipo);
-        float k = Math.max(0f, Math.min(1f, (volumen - 0.8f) / 0.2f));
+        // Solo en el parlante del celular y en audífonos se baja algo a todo volumen (cuidan el parlante y el oído).
+        // Por Bluetooth, carro o equipo de sonido la potencia queda completa: el amplificador del parlante la aguanta.
+        float k = externo(equipo) ? 0f : Math.max(0f, Math.min(1f, (volumen - 0.8f) / 0.2f));
         // Compensación de sonoridad (curvas de Fletcher-Munson): a volumen bajito el oído pierde bajo,
         // así que se le suma hasta 2 dB por debajo de la mitad del volumen.
         float bajito = Math.max(0f, Math.min(1f, (0.5f - volumen) / 0.5f));
@@ -91,10 +97,14 @@ public class Ajustes {
             if (i >= 1 && i <= 3) v += 2f * bajito;
             r[i] = Math.max(-12, Math.min(9, Math.round(v)));
         }
-        float refuerzo = topeEquipo(equipo) * Math.max(0, Math.min(NIVELES, nivel)) / (float) NIVELES - 3f * k;
+        int pico = 0;
+        for (int i = 0; i < 10; i++) pico = Math.max(pico, r[i]);
+        // la barra reparte de 0 a 10 todo el espacio que queda hasta el techo (el 10 = máxima potencia)
+        float maximo = Math.min(topeEquipo(equipo), techo(equipo) - pico);
+        float refuerzo = maximo * Math.max(0, Math.min(NIVELES, nivel)) / (float) NIVELES - 3f * k;
         r[10] = Math.round(Math.max(0f, refuerzo) * 10f);
         // el techo total también baja a todo volumen (si no, el refuerzo recupera lo que se le quitó al bajo)
-        r[11] = Math.round((Cadena.TECHO_DB - 3f * k) * 10f);
+        r[11] = Math.round((techo(equipo) - 3f * k) * 10f);
         return r;
     }
 }

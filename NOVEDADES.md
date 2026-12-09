@@ -1,4 +1,9 @@
-Novedades de esta versión (2.2 · Turbo):
+Novedades de esta versión (2.3 · Turbo a máxima potencia por Bluetooth):
+- Por Bluetooth, carro o equipo de sonido la potencia queda COMPLETA a cualquier volumen: +16 dB de refuerzo total con la curva Turbo (golpe de bajo, voces que rajan, brillo justo). Ya no baja al subir el volumen.
+- La potencia viene en 10 de 10 y la barra ahora sube pareja de 0 a 10 hasta el máximo.
+- Solo en el parlante del celular y en audífonos se baja un poco cerca del máximo (cuidan el parlante y el oído).
+
+Versión 2.2 (Turbo):
 - Modo nuevo «Turbo (picó)» (viene de fábrica): golpe de bajo, voces que rajan (2-4 kHz) y brillo justo, sin barro en 500 Hz. En cualquier parlante suena con carácter de turbo.
 - Métodos profesionales para subir el volumen sin distorsión: se corta el sub-bajo que el parlante no puede dar (más espacio para lo demás), el ecualizador solo baja y el refuerzo, con su propio compresor, sube todo hasta 14 dB.
 - A todo volumen: el refuerzo total baja a 11 dB y el bajo 3 dB, solos (ya no se rompe el parlante).

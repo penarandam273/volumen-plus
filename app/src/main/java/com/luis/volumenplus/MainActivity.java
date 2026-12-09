@@ -109,8 +109,8 @@ public class MainActivity extends Activity {
             @Override public void onStopTrackingTouch(SeekBar s) { aplicar(); }
         });
         c.addView(sbPotencia);
-        c.addView(texto("Cuando subes el volumen del teléfono cerca del máximo, el refuerzo y el bajo bajan un poco solos "
-                + "para que no se distorsione.", 13, SUAVE));
+        c.addView(texto("Por Bluetooth, carro o equipo de sonido: potencia completa a cualquier volumen. "
+                + "Solo en el parlante del celular y en audífonos baja un poco cerca del máximo.", 13, SUAVE));
         pintarPotencia();
 
         // ---- sonido ----
@@ -212,7 +212,7 @@ public class MainActivity extends Activity {
             t = (m.salidaGeneral() ? "✅ Activo en todo el teléfono (YouTube incluido)" : "✅ Activo en " + m.otrasApps() + " app(s)")
                     + "\n🎧 Suena por: " + m.equipoDetectado()
                     + "\n🔊 Refuerzo ahora: +" + String.format(Locale.US, "%.1f", m.refuerzo()) + " dB"
-                    + (m.volumen() > 0.8f ? " (bajado un poco porque el volumen está alto)" : "");
+                    + (m.volumen() > 0.8f && m.refuerzo() < 10f ? " (el celular baja un poco a todo volumen)" : "");
             color = ACENTO;
         }
         if (!t.equals(tEstado.getText().toString())) { tEstado.setText(t); tEstado.setTextColor(color); }

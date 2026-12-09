@@ -23,8 +23,8 @@ public class Cadena {
 
     /** Centro de cada banda de las curvas (Hz). */
     public static final int[] CENTROS = {31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000};
-    /** Ganancia total máxima (refuerzo + lo que se recupera del ecualizador). Más que esto = bombeo y cortes. */
-    public static final int TECHO_DB = 14;
+    /** Ganancia total máxima (refuerzo + lo que se recupera del ecualizador). Más que esto = bombeo y cortes (la 2.0.22 llegaba a 30 dB). */
+    public static final int TECHO_DB = 16;
 
     private final int sesion;
     private Equalizer eq;
