@@ -1,0 +1,33 @@
+<!DOCTYPE html><meta charset="utf-8"><body>
+<script src="../extension/motor.js"></script>
+<script src="../extension/sonido.js"></script>
+<script>
+async function correr(aj, nivelEntradaDb){
+  const sr=48000, seg=4, ctx=new OfflineAudioContext(2, sr*seg, sr);
+  const buf=ctx.createBuffer(2, sr*seg, sr);
+  // "música": bombo 55 Hz cada 0.5 s + bajo 110 Hz + voz 1.2-3 kHz + platillos (ruido filtrado)
+  const g=Math.pow(10,nivelEntradaDb/20);
+  for(let c=0;c<2;c++){ const d=buf.getChannelData(c); let semilla=1+c;
+    for(let i=0;i<d.length;i++){ const t=i/sr, tb=t%0.5;
+      const bombo=Math.sin(2*Math.PI*55*t)*Math.exp(-tb*8);
+      const bajo=0.5*Math.sin(2*Math.PI*110*t);
+      const voz=0.4*Math.sin(2*Math.PI*(1200+600*Math.sin(t))*t)*(0.6+0.4*Math.sin(2*Math.PI*3*t));
+      semilla=(semilla*16807)%2147483647; const ruido=((semilla/2147483647)*2-1)*0.15;
+      d[i]=g*(bombo+bajo+voz+ruido)/2.05; } }
+  const src=ctx.createBufferSource(); src.buffer=buf;
+  const cad=VPsonido.crearCadena(ctx, src, ctx.destination); const info=cad.aplicar(aj);
+  src.start(); const out=await ctx.startRendering();
+  const tl=Math.pow(10,info.techoSalida/20)*0.9;
+  const med=(b)=>{let p=0,s=0,n=0,z=0; for(let c=0;c<2;c++){const d=b.getChannelData(c); for(let i=sr;i<d.length;i++){p=Math.max(p,Math.abs(d[i])); s+=d[i]*d[i]; n++; if(Math.abs(d[i])>tl) z++;}} return {pico:20*Math.log10(p), rms:10*Math.log10(s/n), zona:100*z/n};};
+  const a=med(buf), b=med(out);
+  return {aj:JSON.stringify(aj), entrada:nivelEntradaDb, techoSalida:info.techoSalida, refuerzo:+info.refuerzo.toFixed(1),
+    picoEntrada:+a.pico.toFixed(2), picoSalida:+b.pico.toFixed(2), rmsEntrada:+a.rms.toFixed(1), rmsSalida:+b.rms.toFixed(1), ganancia:+(b.rms-a.rms).toFixed(1), recortePct:+b.zona.toFixed(3)};
+}
+window.pruebas=async()=>{ const r=[];
+  for (const dolby of [true,false]) for (const nivel of [0,10,12]) for (const ent of [0,-12])
+    r.push(await correr({modo:0,equipo:2,nivel,dolby}, ent));
+  r.push(await correr({modo:0,equipo:0,nivel:12,dolby:true},0));
+  r.push(await correr({modo:3,equipo:1,nivel:12,dolby:false},0));
+  r.push(await correr({modo:0,equipo:2,nivel:12,dolby:true,activo:false},-6));
+  return r; };
+</script>

@@ -1,0 +1,31 @@
+VOLUMEN+ PC 1.0 — sonido turbo en Chrome, pensado para PCs con Dolby
+=====================================================================
+
+INSTALAR (una sola vez)
+1. En Chrome escribe en la barra:  chrome://extensions  y pulsa Enter.
+2. Arriba a la derecha activa «Modo de desarrollador».
+3. Toca «Cargar descomprimida» y elige esta carpeta (la que tiene manifest.json).
+4. Toca el ícono de la pieza de rompecabezas (arriba a la derecha) y fija «Volumen+ PC» con el alfiler.
+
+USAR
+- Abre YouTube, Claro música o tu música, toca el ícono de Volumen+ PC y «Activar turbo en esta pestaña».
+  En el ícono sale «ON» mientras el turbo está puesto. Puedes cerrar el panel: el turbo sigue.
+- Potencia de 0 a 12 (11 y 12 = LÍMITE). La salida nunca pasa de -1 dBFS (-2 con Dolby): sube sin romperse.
+- En «Música en alta calidad» cada botón abre el servicio en esa misma pestaña con el turbo ya puesto.
+- Para apagar: el mismo botón, o cerrar la pestaña.
+
+CON DOLBY (recomendado)
+- Deja marcado «Mi PC tiene Dolby»: Volumen+ deja 2 dB de espacio y baja un poco el bajo profundo,
+  porque Dolby pone su propio refuerzo. Así Dolby no se satura.
+- En la app Dolby Access / Dolby Audio: perfil «Música», ecualizador plano y «Nivelador de volumen» APAGADO
+  (si no, Dolby baja lo que Volumen+ sube).
+- Volumen de Windows al 100 % y controla con la potencia de Volumen+.
+
+CALIDAD
+- Radio Paradise transmite gratis en FLAC (calidad CD): en su reproductor elige la calidad FLAC.
+- Las versiones gratis de Claro música, YouTube Music, Deezer y Spotify son comprimidas.
+- Para tus archivos FLAC en el PC: foobar2000, MusicBee o VLC (gratis, botones en el panel).
+
+NOTAS
+- Funciona en Chrome (y Edge). No instala nada en Windows ni toca los drivers ni Dolby.
+- Si un video se ve un poquito adelantado al sonido, apaga y vuelve a activar el turbo en esa pestaña.

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Volumen+ PC</title>
+<link rel="stylesheet" href="panel.css"></head>
+<body>
+<header>
+  <div class="logo">🔊</div>
+  <div><h1>Volumen+ PC</h1><p class="sub">Sonido turbo sin distorsión</p></div>
+</header>
+
+<section class="tarjeta">
+  <button id="activar" class="grande">🔊 Activar turbo en esta pestaña</button>
+  <p id="estado" class="nota">Abre YouTube o tu música y toca el botón.</p>
+  <div class="medidor" aria-label="Nivel de salida"><div id="barra"></div><span class="techo" id="marcaTecho"></span></div>
+  <p id="medida" class="nota chica"></p>
+</section>
+
+<section class="tarjeta">
+  <h2>Potencia: <b id="nivelTxt">10</b> de 12</h2>
+  <input type="range" id="nivel" min="0" max="12" step="1" value="10" aria-label="Potencia">
+  <p id="nivelNota" class="nota chica"></p>
+  <h2>Sonido</h2>
+  <div id="modos" class="lista"></div>
+  <h2>¿Dónde lo escuchas?</h2>
+  <div id="equipos" class="chips"></div>
+  <label class="dolby"><input type="checkbox" id="dolby"> <span><b>Mi PC tiene Dolby</b> — deja espacio para que Dolby trabaje sin saturarse</span></label>
+</section>
+
+<section class="tarjeta">
+  <h2>🎵 Música en alta calidad</h2>
+  <p class="nota chica">Se abre en esta pestaña con el turbo ya puesto.</p>
+  <div id="musica" class="lista"></div>
+  <h2>Reproductor HD para tus archivos (gratis)</h2>
+  <div id="reproductores" class="lista"></div>
+  <p class="nota chica">Calidad real: Radio Paradise transmite FLAC (calidad CD) gratis. Las versiones gratis de Claro música, YouTube Music, Deezer y Spotify son comprimidas; el turbo las mejora, pero sin pérdida (FLAC) solo con Radio Paradise o tus propios archivos.</p>
+</section>
+
+<details class="tarjeta">
+  <summary>Consejos para Dolby</summary>
+  <ul class="nota chica">
+    <li>En la app <b>Dolby Access / Dolby Audio</b> elige el perfil <b>Música</b> (o «Dinámico»).</li>
+    <li>Apaga el <b>Nivelador de volumen</b> de Dolby: si queda prendido, baja lo que Volumen+ sube.</li>
+    <li>Deja el ecualizador de Dolby plano: el ecualizador lo pone Volumen+ (así no se suma dos veces el bajo).</li>
+    <li>Sube el volumen de Windows al 100 % y controla con la potencia de Volumen+.</li>
+    <li>Si suena «bombeando» o se calla un instante, baja la potencia a 10.</li>
+  </ul>
+</details>
+<script src="motor.js"></script>
+<script src="panel.js"></script>
+</body></html>
