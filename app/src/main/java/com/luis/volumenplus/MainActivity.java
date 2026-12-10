@@ -30,7 +30,7 @@ import android.widget.Toast;
 
 import java.util.Locale;
 
-/** Volumen+ 2.1: una sola pantalla para el refuerzo de YouTube. Sin reproductor. */
+/** Volumen+ 2.5: refuerzo turbo para YouTube y accesos a música en alta calidad. */
 public class MainActivity extends Activity {
 
     private static final int FONDO = Color.rgb(11, 18, 32);
@@ -142,6 +142,17 @@ public class MainActivity extends Activity {
         Button bBat = boton("🔋 Abrir ajustes de Volumen+", v -> abrirAjustesApp());
         y.addView(bBat);
 
+        // ---- música en alta calidad ----
+        LinearLayout mu = tarjeta(raiz, "🎵 Música en alta calidad");
+        mu.addView(texto("El turbo de Volumen+ suena en todo el teléfono: también en estas apps. "
+                + "Toca para abrir; si no la tienes, te lleva a instalarla.", 13, SUAVE));
+        for (String[] sv2 : SERVICIOS) mu.addView(filaServicio(sv2));
+        mu.addView(subtitulo("Reproductor HD (tus archivos FLAC, gratis y sin anuncios)"));
+        for (String[] sv2 : REPRODUCTORES) mu.addView(filaServicio(sv2));
+        mu.addView(texto("Calidad real: Radio Paradise transmite FLAC (calidad CD) gratis. Las versiones gratis de "
+                + "Claro música, YouTube Music, Deezer y Spotify son comprimidas; el turbo las mejora, pero la "
+                + "calidad sin pérdida (FLAC) solo llega con Radio Paradise o con tus propios archivos.", 12, SUAVE));
+
         // ---- actualización y guardián ----
         LinearLayout a = tarjeta(raiz, "App");
         bActualizar = boton("⬆️ Buscar actualización", v -> actualizar(true));
@@ -234,6 +245,70 @@ public class MainActivity extends Activity {
         Intent i = getPackageManager().getLaunchIntentForPackage("com.google.android.youtube");
         if (i == null) i = new Intent(Intent.ACTION_VIEW, Uri.parse("https://m.youtube.com"));
         try { startActivity(i); } catch (Exception e) { avisar("No se encontró YouTube"); }
+    }
+
+    // {nombre, paquete Android (o vacío), página web, búsqueda en Play Store, nota}
+    private static final String[][] SERVICIOS = {
+            {"🎧 Claro música", "", "https://www.claromusica.com", "Claro música", "App gratis · el plan ilimitado es de pago"},
+            {"📻 Radio Paradise (FLAC)", "", "https://radioparadise.com", "Radio Paradise", "Gratis, sin anuncios, calidad CD"},
+            {"🎶 YouTube Music", "com.google.android.apps.youtube.music", "https://music.youtube.com", "YouTube Music", "Gratis con anuncios"},
+            {"💜 Deezer", "deezer.android.app", "https://www.deezer.com", "Deezer", "Gratis con anuncios"},
+            {"💚 Spotify", "com.spotify.music", "https://open.spotify.com", "Spotify", "Gratis con anuncios"},
+            {"☁️ SoundCloud", "com.soundcloud.android", "https://soundcloud.com", "SoundCloud", "Gratis"},
+    };
+    private static final String[][] REPRODUCTORES = {
+            {"🦊 foobar2000", "com.foobar2000.foobar2000", "", "foobar2000", "FLAC, WAV, ALAC · gratis"},
+            {"🔶 VLC", "org.videolan.vlc", "", "VLC", "Lee casi todo · gratis"},
+            {"🎼 Musicolet", "in.krosbits.musicolet", "", "Musicolet", "Sin anuncios, sin internet"},
+    };
+
+    private LinearLayout filaServicio(String[] d) {
+        LinearLayout f = fila();
+        f.setPadding(0, dp(4), 0, dp(4));
+        Button b = boton(d[0], v -> abrirServicio(d));
+        f.addView(b, peso());
+        TextView t = texto(d[4], 12, SUAVE);
+        t.setPadding(dp(8), 0, 0, 0);
+        t.setGravity(Gravity.CENTER_VERTICAL);
+        f.addView(t, peso());
+        return f;
+    }
+
+    private boolean instalada(String paquete) {
+        if (paquete.isEmpty()) return false;
+        try { getPackageManager().getPackageInfo(paquete, 0); return true; } catch (Exception e) { return false; }
+    }
+
+    /** Abre la app si está; si no, la página web (que también abre la app si el teléfono la tiene) o la tienda. */
+    private void abrirServicio(String[] d) {
+        String paq = d[1], web = d[2], busca = d[3];
+        Intent i = paq.isEmpty() ? null : getPackageManager().getLaunchIntentForPackage(paq);
+        if (i != null) { try { startActivity(i); return; } catch (Exception ignored) {} }
+        if (!paq.isEmpty() && !instalada(paq)) {
+            new AlertDialog.Builder(this).setTitle(d[0].replaceAll("^\\S+ ", ""))
+                    .setMessage("No está instalada. ¿La instalas desde Play Store" + (web.isEmpty() ? "?" : " o la abres en la web?"))
+                    .setPositiveButton("Instalar", (x, y) -> tienda("market://details?id=" + paq, "https://play.google.com/store/apps/details?id=" + paq))
+                    .setNegativeButton(web.isEmpty() ? "Cancelar" : "Abrir web", (x, y) -> { if (!web.isEmpty()) verWeb(web); })
+                    .show();
+            return;
+        }
+        if (!web.isEmpty()) {
+            new AlertDialog.Builder(this).setTitle(d[0].replaceAll("^\\S+ ", ""))
+                    .setMessage("Ábrelo en la web, o instala la app para mejor calidad y reproducción con pantalla apagada.")
+                    .setPositiveButton("Abrir", (x, y) -> verWeb(web))
+                    .setNegativeButton("Instalar app", (x, y) -> tienda("market://search?q=" + Uri.encode(busca) + "&c=apps",
+                            "https://play.google.com/store/search?q=" + Uri.encode(busca) + "&c=apps"))
+                    .show();
+        }
+    }
+
+    private void verWeb(String url) {
+        try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception e) { avisar("No se pudo abrir " + url); }
+    }
+
+    private void tienda(String market, String web) {
+        try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(market))); }
+        catch (Exception e) { verWeb(web); }
     }
 
     private void volumenMax() {

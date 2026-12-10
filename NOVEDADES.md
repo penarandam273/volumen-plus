@@ -1,4 +1,9 @@
-Novedades de esta versión (2.4 · Turbo al LÍMITE):
+Novedades de esta versión (2.5 · Música en alta calidad):
+- Tarjeta nueva «Música en alta calidad»: abre Claro música, Radio Paradise (FLAC, calidad CD, gratis), YouTube Music, Deezer, Spotify y SoundCloud. Si no tienes la app, te lleva a instalarla o a la página web.
+- Reproductores HD gratis para tus archivos FLAC: foobar2000, VLC y Musicolet (botón para instalarlos).
+- El turbo sigue sonando en todo el teléfono, también en esas apps.
+
+Versión 2.4 (Turbo al LÍMITE):
 - La potencia ahora va de 0 a 12. Los niveles 11 y 12 son el LÍMITE: hasta +20 dB por Bluetooth, carro o equipo de sonido (viene en 12).
 - Como un maximizador de masterización profesional: en el LÍMITE el bajo profundo cede 1-2 dB de espacio y el refuerzo sube voces e instrumentos, que es donde el oído siente el volumen. Más fuerte sin que el limitador "bombee".
 - Si alguna canción se oye bombeando o se calla un instante, baja a 10 (+16 dB).
