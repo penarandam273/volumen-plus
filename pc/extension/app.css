@@ -1,0 +1,9 @@
+/* Volumen+ PC — ajustes de la app de escritorio sobre panel.css */
+body { width:auto; max-width:520px; margin:0 auto; padding:12px; }
+.logo-img { width:40px; height:40px; }
+.pasos { margin:0 0 10px; padding-left:20px; color:var(--suave); font-size:13px; }
+.pasos b { color:var(--texto); }
+.boton-enlace { display:block; margin-top:8px; padding:8px 10px; border-radius:9px; background:var(--boton); color:var(--texto); text-decoration:none; font-size:13px; }
+.boton-enlace:hover { filter:brightness(1.15); }
+.pie { text-align:center; margin:4px 0 10px; }
+details .nota b, .tarjeta ul b { color:var(--texto); }

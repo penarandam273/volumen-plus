@@ -37,7 +37,8 @@ function pintar(info) {
   $('#nivel').value = aj.nivel;
   $('#nivelTxt').textContent = aj.nivel;
   $('#nivelTxt').style.color = aj.nivel > VP.NORMAL ? '#f87171' : '';
-  $('#nivelNota').textContent = 'Refuerzo +' + info.refuerzo.toFixed(1) + ' dB · salida máx. ' + info.techoSalida + ' dBFS'
+  $('#nivelNota').textContent = (info.sonoridad === null ? 'Sin normalizar' : 'Sonoridad ' + info.sonoridad.toFixed(1) + ' LUFS (YouTube: -14)')
+    + ' · techo ' + info.techoSalida + ' dBTP'
     + (aj.nivel > VP.NORMAL ? ' · 🔥 LÍMITE' : aj.nivel === 0 ? ' · solo ecualizador' : '')
     + (aj.equipo === 1 && aj.nivel > VP.NORMAL ? ' · en audífonos no pasa del 10 (cuida el oído)' : '');
   const modos = $('#modos'); modos.innerHTML = '';
@@ -98,8 +99,10 @@ async function medir() {
     if (m) {
       const pct = Math.max(0, Math.min(100, (m.picoDb + 30) / 30 * 100));
       $('#barra').style.width = pct + '%';
-      $('#medida').textContent = 'Salida ' + (m.picoDb > -90 ? m.picoDb.toFixed(1) + ' dBFS' : 'en silencio')
-        + ' · compresión ' + Math.abs(m.compresion).toFixed(1) + ' dB';
+      $('#medida').textContent = 'Salida ' + (m.picoDb > -90 ? m.picoDb.toFixed(1) + ' dB' : 'en silencio')
+        + (m.lufs !== undefined && m.lufs > -70 ? ' · ' + m.lufs.toFixed(1) + ' LUFS' : '')
+        + ' · compresión ' + Math.abs(m.compresion).toFixed(1) + ' dB'
+        + (m.motor ? ' · motor ' + m.motor : '');
     } else { $('#barra').style.width = '0'; $('#medida').textContent = ''; }
   } catch (e) {}
 }

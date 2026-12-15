@@ -1,15 +1,41 @@
 {
   "manifest_version": 3,
   "name": "Volumen+ PC",
-  "version": "1.0.0",
-  "description": "Sonido turbo en Chrome: más volumen sin distorsión, ecualizador picó y accesos a música en alta calidad. Pensado para PCs con Dolby.",
-  "permissions": ["tabCapture", "offscreen", "storage", "activeTab", "tabs"],
-  "background": { "service_worker": "servicio.js" },
+  "version": "1.1.0",
+  "description": "Sonido turbo en Chrome: más volumen sin distorsión (limitador de pico real y LUFS). Sale por Windows para que Dolby lo procese.",
+  "permissions": [
+    "tabCapture",
+    "offscreen",
+    "storage",
+    "activeTab",
+    "tabs"
+  ],
+  "background": {
+    "service_worker": "servicio.js"
+  },
   "action": {
     "default_title": "Volumen+ PC",
     "default_popup": "panel.html",
-    "default_icon": { "16": "iconos/16.png", "32": "iconos/32.png", "48": "iconos/48.png", "128": "iconos/128.png" }
+    "default_icon": {
+      "16": "iconos/16.png",
+      "32": "iconos/32.png",
+      "48": "iconos/48.png",
+      "128": "iconos/128.png"
+    }
   },
-  "icons": { "16": "iconos/16.png", "32": "iconos/32.png", "48": "iconos/48.png", "128": "iconos/128.png" },
-  "minimum_chrome_version": "116"
+  "icons": {
+    "16": "iconos/16.png",
+    "32": "iconos/32.png",
+    "48": "iconos/48.png",
+    "128": "iconos/128.png"
+  },
+  "minimum_chrome_version": "116",
+  "commands": {
+    "alternar-turbo": {
+      "suggested_key": {
+        "default": "Alt+Shift+V"
+      },
+      "description": "Activar o apagar el turbo en esta pestaña"
+    }
+  }
 }

@@ -6,9 +6,11 @@ let ctx = null;
 let ajustes = Object.assign({}, VP.DEFECTO);
 const pestanas = new Map();   // tabId -> {stream, cadena}
 
-function contexto() {
+// Sale por el dispositivo predeterminado de Windows en modo compartido: así Dolby (DolbyAPO) lo procesa.
+async function contexto() {
   if (!ctx) ctx = new AudioContext({ latencyHint: 'balanced' });
   if (ctx.state === 'suspended') ctx.resume();
+  await VPsonido.prepararMotor(ctx, 'limitador-worklet.js');   // motor profesional 1.1
   return ctx;
 }
 
@@ -18,12 +20,12 @@ async function capturar(tabId, streamId) {
     audio: { mandatory: { chromeMediaSource: 'tab', chromeMediaSourceId: streamId } },
     video: false,
   });
-  const c = contexto();
-  const cadena = VPsonido.crearCadena(c, c.createMediaStreamSource(stream), c.destination);
+  const c = await contexto();
+  const cadena = VPsonido.crearCadena(c, c.createMediaStreamSource(stream), c.destination, ajustes);
   const info = cadena.aplicar(ajustes);
   pestanas.set(tabId, { stream, cadena });
   stream.getAudioTracks().forEach(t => t.addEventListener('ended', () => soltar(tabId, true)));
-  return { ok: true, info };
+  return { ok: true, info, motor: cadena.motor, error: c.__vpMotorError };
 }
 
 function soltar(tabId, sola) {
@@ -49,7 +51,7 @@ chrome.runtime.onMessage.addListener((m, _remitente, responder) => {
       case 'estado': {
         const medida = {};
         for (const [id, p] of pestanas) medida[id] = p.cadena.medir();
-        return { ok: true, activas: [...pestanas.keys()], medida };
+        return { ok: true, activas: [...pestanas.keys()], medida, motor: ctx && ctx.__vpMotor, motorError: ctx && ctx.__vpMotorError };
       }
     }
     return { ok: false };

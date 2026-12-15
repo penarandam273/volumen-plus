@@ -26,22 +26,45 @@ async function marcar(tabId, on) {
   } catch (e) { /* la pestaña ya no existe */ }
 }
 
+async function encender(tabId, streamId) {
+  await asegurarFondo();
+  await alFondo({ tipo: 'ajustes', ajustes: await ajustes() });
+  const r = await alFondo({ tipo: 'capturar', tabId, streamId });
+  if (r && r.ok) await marcar(tabId, true);
+  return r;
+}
+
+async function apagar(tabId) {
+  await alFondo({ tipo: 'soltar', tabId }).catch(() => {});
+  await marcar(tabId, false);
+  return { ok: true };
+}
+
+async function activas() {
+  const hay = await chrome.runtime.getContexts({ contextTypes: ['OFFSCREEN_DOCUMENT'] });
+  if (!hay.length) return [];
+  const r = await alFondo({ tipo: 'estado' }).catch(() => null);
+  return (r && r.activas) || [];
+}
+
+// Atajo de teclado (Alt+Shift+V): prende o apaga el turbo en la pestaña que está sonando, sin abrir el panel.
+chrome.commands.onCommand.addListener(async (comando, tab) => {
+  if (comando !== 'alternar-turbo') return;
+  try {
+    if (!tab) [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    if (!tab || !/^https?:/i.test(tab.url || '')) return;
+    if ((await activas()).includes(tab.id)) return apagar(tab.id);
+    const streamId = await chrome.tabCapture.getMediaStreamId({ targetTabId: tab.id });
+    await encender(tab.id, streamId);
+  } catch (e) { console.warn('Volumen+ PC:', e); }
+});
+
 chrome.runtime.onMessage.addListener((m, _remitente, responder) => {
   if (!m || m.para !== 'servicio') return;
   (async () => {
     switch (m.tipo) {
-      case 'capturar': {
-        await asegurarFondo();
-        await alFondo({ tipo: 'ajustes', ajustes: await ajustes() });
-        const r = await alFondo({ tipo: 'capturar', tabId: m.tabId, streamId: m.streamId });
-        if (r && r.ok) await marcar(m.tabId, true);
-        return r;
-      }
-      case 'soltar': {
-        await alFondo({ tipo: 'soltar', tabId: m.tabId }).catch(() => {});
-        await marcar(m.tabId, false);
-        return { ok: true };
-      }
+      case 'capturar': return encender(m.tabId, m.streamId);
+      case 'soltar': return apagar(m.tabId);
       case 'ajustes': {
         await chrome.storage.local.set({ ajustes: m.ajustes });
         const hay = await chrome.runtime.getContexts({ contextTypes: ['OFFSCREEN_DOCUMENT'] });

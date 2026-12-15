@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Volumen+ PC</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="iconos/128.png">
+<link rel="stylesheet" href="panel.css">
+<link rel="stylesheet" href="app.css"></head>
+<body>
+<header>
+  <img class="logo-img" src="iconos/48.png" alt="">
+  <div><h1>Volumen+ PC</h1><p class="sub">Turbo profesional · sin distorsión · con Dolby</p></div>
+</header>
+
+<section class="tarjeta">
+  <ol class="pasos">
+    <li>Abre YouTube o tu música (botones de abajo) y dale play.</li>
+    <li>Toca <b>Activar turbo</b>, elige la <b>pestaña</b> de la música y deja marcado <b>«Compartir también el audio de la pestaña»</b>.</li>
+  </ol>
+  <button id="activar" class="grande">🔊 Activar turbo</button>
+  <p id="estado" class="nota">Listo para activar.</p>
+  <div class="medidor" aria-label="Nivel de salida"><div id="barra"></div><span class="techo" id="marcaTecho"></span></div>
+  <p id="medida" class="nota chica"></p>
+  <p id="motor" class="nota chica"></p>
+</section>
+
+<section class="tarjeta">
+  <h2>Potencia: <b id="nivelTxt">10</b> de 12</h2>
+  <input type="range" id="nivel" min="0" max="12" step="1" value="10" aria-label="Potencia">
+  <p id="nivelNota" class="nota chica"></p>
+  <h2>Sonido</h2>
+  <div id="modos" class="lista"></div>
+  <h2>¿Dónde lo escuchas?</h2>
+  <div id="equipos" class="chips"></div>
+  <label class="dolby"><input type="checkbox" id="dolby"> <span><b>Mi PC tiene Dolby</b> — deja espacio para que Dolby trabaje sin saturarse</span></label>
+</section>
+
+<section class="tarjeta" id="tarjetaDolby">
+  <h2>🎧 Dolby en este PC</h2>
+  <p id="dolbyEstado" class="nota chica">Buscando Dolby…</p>
+  <ul class="nota chica">
+    <li>Volumen+ sale por el parlante predeterminado de Windows: <b>Dolby procesa todo</b> lo que Volumen+ refuerza.</li>
+    <li>En la app <b>Dolby Audio</b> (búscala en Inicio): perfil <b>Música</b> o <b>Dinámico</b>, <b>Nivelador de volumen apagado</b> y ecualizador inteligente en <b>Equilibrado</b> o <b>Cálido</b> (no «Detallado»).</li>
+    <li>Si tu Windows lo ofrece: Configuración › Sistema › Sonido › Altavoces › <b>Audio espacial: Dolby Atmos</b>.</li>
+    <li>Volumen de Windows al 100 % y la fuerza la manejas con la Potencia de aquí.</li>
+  </ul>
+  <a class="boton-enlace" href="ms-settings:sound">⚙️ Abrir Configuración de sonido de Windows</a>
+</section>
+
+<section class="tarjeta">
+  <h2>🎵 Abrir música</h2>
+  <p class="nota chica">Se abre en Chrome. Cuando suene, vuelve aquí y toca «Activar turbo».</p>
+  <div id="musica" class="lista"></div>
+</section>
+
+<details class="tarjeta">
+  <summary>Modo extensión (1 clic, sin elegir pestaña)</summary>
+  <p class="nota chica">Volumen+ PC también es una extensión de Chrome. Instalada una sola vez, prendes el turbo con su ícono o con <b>Alt + Shift + V</b>:</p>
+  <ol class="nota chica">
+    <li>En Chrome abre <b>chrome://extensions</b> y activa <b>Modo de desarrollador</b> (arriba a la derecha).</li>
+    <li><b>Cargar descomprimida</b> → elige la carpeta <b>Documentos › PROYECTOS › Volumen+ PC</b>.</li>
+    <li>Fija el ícono con el alfiler (pieza de rompecabezas).</li>
+  </ol>
+  <p class="nota chica">O haz doble clic en <b>instalar-extension-chrome.bat</b> dentro de esa carpeta.</p>
+</details>
+
+<p class="nota chica pie">Volumen+ PC <span id="version"></span> · no instala nada en Windows ni toca los drivers ni Dolby.</p>
+
+<script src="motor.js"></script>
+<script src="limitador-worklet.js"></script>
+<script src="sonido.js"></script>
+<script src="estado-pc.js"></script>
+<script src="app.js"></script>
+</body></html>

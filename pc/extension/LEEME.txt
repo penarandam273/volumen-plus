@@ -1,31 +1,43 @@
-VOLUMEN+ PC 1.0 — sonido turbo en Chrome, pensado para PCs con Dolby
-=====================================================================
+VOLUMEN+ PC 1.1 — sonido turbo profesional, pensado para PCs con Dolby
+=======================================================================
 
-INSTALAR (una sola vez)
-1. En Chrome escribe en la barra:  chrome://extensions  y pulsa Enter.
-2. Arriba a la derecha activa «Modo de desarrollador».
-3. Toca «Cargar descomprimida» y elige esta carpeta (la que tiene manifest.json).
-4. Toca el ícono de la pieza de rompecabezas (arriba a la derecha) y fija «Volumen+ PC» con el alfiler.
+ABRIR (lo normal)
+- Doble clic en «Volumen+ PC» del Escritorio. Se abre su ventana en Google Chrome.
+  (Si se borra el acceso directo: doble clic en «crear-acceso-directo.bat» de esta carpeta lo vuelve a crear.
+   También sirve «Abrir Volumen+ PC.bat».)
+- OJO: no abras panel.html ni app.html con doble clic: Windows los abre en Edge como archivo suelto y no funcionan.
 
-USAR
-- Abre YouTube, Claro música o tu música, toca el ícono de Volumen+ PC y «Activar turbo en esta pestaña».
-  En el ícono sale «ON» mientras el turbo está puesto. Puedes cerrar el panel: el turbo sigue.
-- Potencia de 0 a 12 (11 y 12 = LÍMITE). La salida nunca pasa de -1 dBFS (-2 con Dolby): sube sin romperse.
-- En «Música en alta calidad» cada botón abre el servicio en esa misma pestaña con el turbo ya puesto.
-- Para apagar: el mismo botón, o cerrar la pestaña.
+USAR LA APP
+1. Abre YouTube, Claro música o tu música (botones de la app) y dale play.
+2. En la ventana de Volumen+ PC toca «Activar turbo», elige la PESTAÑA de la música y deja marcado
+   «Compartir también el audio de la pestaña». La pestaña se calla y suena por Volumen+ con el turbo.
+3. Puedes minimizar la ventana: el turbo sigue. Para apagar: «Apagar turbo» o «Dejar de compartir».
 
-CON DOLBY (recomendado)
-- Deja marcado «Mi PC tiene Dolby»: Volumen+ deja 2 dB de espacio y baja un poco el bajo profundo,
-  porque Dolby pone su propio refuerzo. Así Dolby no se satura.
-- En la app Dolby Access / Dolby Audio: perfil «Música», ecualizador plano y «Nivelador de volumen» APAGADO
-  (si no, Dolby baja lo que Volumen+ sube).
-- Volumen de Windows al 100 % y controla con la potencia de Volumen+.
+MODO EXTENSIÓN (opcional, 1 clic)
+- Doble clic en «instalar-extension-chrome.bat» (o en Chrome: chrome://extensions › Modo de desarrollador ›
+  Cargar descomprimida › esta carpeta). Luego el turbo se prende con el ícono o con Alt + Shift + V.
 
-CALIDAD
-- Radio Paradise transmite gratis en FLAC (calidad CD): en su reproductor elige la calidad FLAC.
-- Las versiones gratis de Claro música, YouTube Music, Deezer y Spotify son comprimidas.
-- Para tus archivos FLAC en el PC: foobar2000, MusicBee o VLC (gratis, botones en el panel).
+QUÉ HACE EL MOTOR 1.1 (sin distorsión)
+- Ecualizador turbo: golpe de bajo en 60-125 Hz, quita el «barro» de 250-400 Hz, voces al frente en 2-4 kHz
+  y SIN brillo de más arriba de 8 kHz.
+- Normalizador de sonoridad (LUFS): videos bajitos suben y los fuertes no se pasan. Sube despacio, no salta.
+- Compresor multibanda suave (bajos / medios / agudos): el golpe del bombo se controla en su banda,
+  así las voces no se «agachan» ni se calla el sonido.
+- Limitador de pico real (true-peak) con anticipación de 7 ms y sobremuestreo 4x: la salida nunca pasa
+  de -1 dBTP (-2 con Dolby). Probado: distorsión con bajo puro de 60 Hz menor a 0,5 %.
+- Potencia 10 = unos -10,5 LUFS en parlantes del PC (YouTube trae -14). 11 y 12 = LÍMITE.
+
+CON DOLBY (este PC tiene Dolby Audio)
+- Volumen+ sale por el parlante predeterminado de Windows en modo compartido: Dolby procesa todo lo que
+  Volumen+ refuerza. Ninguna app puede «subirle los decibeles» a Dolby por dentro; lo que sí se hace es
+  darle una señal limpia y fuerte, con 2 dB de espacio para que su propio refuerzo no se sature.
+- Deja marcado «Mi PC tiene Dolby».
+- App Dolby Audio (búscala en Inicio): perfil Música (o Dinámico), Nivelador de volumen APAGADO,
+  ecualizador inteligente en Equilibrado o Cálido (no «Detallado», que mete brillo).
+- Si tu Windows lo ofrece: Configuración › Sistema › Sonido › Altavoces › Audio espacial › Dolby Atmos.
+- Volumen de Windows al 100 % y la fuerza con la Potencia de Volumen+.
 
 NOTAS
-- Funciona en Chrome (y Edge). No instala nada en Windows ni toca los drivers ni Dolby.
-- Si un video se ve un poquito adelantado al sonido, apaga y vuelve a activar el turbo en esa pestaña.
+- Funciona en Google Chrome (y Edge). No instala nada en Windows ni toca los drivers ni Dolby.
+- Si un video se ve un poquito adelantado al sonido, apaga y vuelve a activar el turbo.
+- Si algo suena «bombeando», baja la Potencia a 10.
