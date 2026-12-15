@@ -1,5 +1,0 @@
-Escritorio: C:\Users\jhond\Desktop
-Acceso directo: C:\Users\jhond\Desktop\Volumen+ PC.lnk
-Existe: True
-Destino: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "C:\Users\jhond\Documents\PROYECTOS\Volumen+ PC\iniciar-volumen.ps1"
-Icono: C:\Users\jhond\Documents\PROYECTOS\Volumen+ PC\iconos\volumen.ico,0  (icono existe: True)

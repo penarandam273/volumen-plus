@@ -7,3 +7,7 @@ local.properties
 *.keystore
 *.jks
 *.p12
+pc/extension/diagnostico-volumen.*
+pc/extension/crear-acceso-directo.txt
+pc/extension/estado-pc.js
+pc/extension/*.bak
